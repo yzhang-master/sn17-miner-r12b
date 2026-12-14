@@ -13,8 +13,8 @@ FULL_LIMIT = 5_000_000
 LOW_BUDGET = CREDIT_LIMIT < FULL_LIMIT
 SAFETY = max(0.06, 150_000 / max(CREDIT_LIMIT, 150_000)) if LOW_BUDGET else 0.06
 HARD_ROOM = 0.01
-TOKENS_PER_IMAGE = 1500 if LOW_BUDGET else 3000
-CHARS_PER_TOKEN = 2.5 if LOW_BUDGET else 3.0
+TOKENS_PER_IMAGE = 3000
+CHARS_PER_TOKEN = 3.0
 
 
 def call_credits(model: str, input_tokens: int, output_tokens: int) -> float:
@@ -24,8 +24,7 @@ def call_credits(model: str, input_tokens: int, output_tokens: int) -> float:
             + output_tokens * weights["long_output_credits_per_token" if long else "output_credits_per_token"])
 
 
-RESERVE_OUTPUT = {("gpt-6-astra", 22000): 18500, ("gpt-6.2-astra", 44000): 24000, ("gpt-6.1-sol", 44000): 36000, ("gpt-6.1-sol", 32768): 24000,
-                  ("gpt-6.1-sol", 8192): 2048, ("gpt-6.2-sol", 44000): 36000, ("gpt-6.2-sol", 32768): 24000,
+RESERVE_OUTPUT = {("gpt-6-astra", 22000): 18500, ("gpt-6.2-astra", 44000): 24000, ("gpt-6.2-sol", 44000): 36000, ("gpt-6.2-sol", 32768): 24000,
                   ("gpt-6.2-sol", 8192): 2048}
 
 
