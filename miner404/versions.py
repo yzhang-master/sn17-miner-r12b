@@ -43,3 +43,12 @@ _S51 = list(ACTIVE_PLAN.steps)
 assert _S51[0].rewrites == (('gpt-6.2-sol', 'xhigh'),) and _S51[0].focus == ('materials', 'shape'), _S51[0]
 _S51[0] = _replace(_S51[0], rewrites=(('gpt-6.2-astra', 'xhigh'),), focus=('shape',), fallback=('gpt-6.2-sol', 'xhigh'))
 ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_S51))
+
+
+_H026 = (" Give every material that shows a surface pattern, print, grain, weave or label in the photo a colour map that"
+         " reproduces it: a small DataTexture drawn in code on the right face, with UVs on that geometry. Keep a flat color"
+         " only where the photo shows a plain surface.")
+_LV = list(ACTIVE_PLAN.steps)
+assert _LV[1].focus and _LV[1].focus[0] == 'materials' and _LV[1].nudge == '', _LV[1]
+_LV[1] = _replace(_LV[1], nudge=_LV[1].nudge + _H026)
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_LV))
