@@ -24,7 +24,7 @@ def call_credits(model: str, input_tokens: int, output_tokens: int) -> float:
             + output_tokens * weights["long_output_credits_per_token" if long else "output_credits_per_token"])
 
 
-RESERVE_OUTPUT = {("gpt-6-astra", 22000): 18500, ("gpt-6.2-astra", 44000): 24000, ("gpt-6.2-sol", 44000): 36000, ("gpt-6.2-sol", 32768): 24000,
+RESERVE_OUTPUT = {("gpt-6-astra", 22000): 18500, ("gpt-6.2-sol", 44000): 36000, ("gpt-6.2-sol", 32768): 24000,
                   ("gpt-6.2-sol", 8192): 2048}
 
 
