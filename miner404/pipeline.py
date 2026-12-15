@@ -650,6 +650,7 @@ class StagePlan:
     merge_rounds: int = 1
     render_cap: int = 0
     tail: tuple[Step, ...] = ()
+    draft_review: bool = False
 
 
 @dataclass
@@ -961,13 +962,19 @@ class Pipeline:
                 rest[i] = replace(rest[i], rewrites=((SOL, "high"),), fallback=None)
         return rest
 
-    def draft_notes_each(self, pool: ThreadPoolExecutor, by: dict[str, Candidate], chosen: list[str], offset: int) -> dict[str, dict]:
+    def draft_review_notes(self, pool: ThreadPoolExecutor, draft: Candidate) -> str:
+        found = self.draft_notes_each(pool, {draft.name: draft}, [draft.name], 0, prompts.DRAFT_REVIEW_USER).get(draft.name) or {}
+        lines = [f"- {text.strip()[:300]}" for text in found.get("weaknesses", []) if text.strip()]
+        return prompts.DRAFT_REVIEW.format(notes="\n".join(lines)) if lines else ""
+
+    def draft_notes_each(self, pool: ThreadPoolExecutor, by: dict[str, Candidate], chosen: list[str], offset: int,
+                         user: str = prompts.DRAFT_NOTES_USER) -> dict[str, dict]:
         image = lambda b: {"type": "input_image", "image_url": data_url(b), "detail": "high"}
         calls = [Call(CRITIQUE_ID + offset + 1 + k, SOL, prompts.DRAFT_NOTES_SYSTEM,
                       [{"type": "input_text", "text": "TARGET:"}, self.target, *self.closeup,
                        {"type": "input_text", "text": "CANDIDATE FRONT VIEWS:"}, image(by[label].front),
                        {"type": "input_text", "text": "CANDIDATE GRID:"}, image(by[label].sides),
-                       {"type": "input_text", "text": prompts.DRAFT_NOTES_USER}],
+                       {"type": "input_text", "text": user}],
                       "medium", SELECT_MAX_OUTPUT, text=prompts.DRAFT_NOTES_SCHEMA)
                  for k, label in enumerate(chosen)]
         found = {}
@@ -1360,6 +1367,8 @@ class Pipeline:
                 merged = survivors[0]
                 survivors[0] = self.merged_pick(pool, [merged, *drafts], merged, 20 * round_index)
             self.best_so_far = survivors[0].source
+            if plan.draft_review:
+                self.gate_notes = self.draft_review_notes(pool, survivors[0])
             steps = list(routed)
             survivors = self.run_steps(pool, survivors, routed, steps, 0, len(steps))
             survivors = self.run_tail(pool, survivors)

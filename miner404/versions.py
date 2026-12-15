@@ -52,3 +52,6 @@ _ST[1] = _replace(_ST[1], nudge=_H026 + _H027)
 assert _ST[0].focus and _ST[0].nudge == '', _ST[0]
 _ST[0] = _replace(_ST[0], nudge=_H036)
 ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_ST))
+
+
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, draft_review=True)
